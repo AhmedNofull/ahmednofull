@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur taille de marché</title>
+<meta name="description" content="Outil gratuit pour estimer la taille d'un marché (TAM, SAM, SOM), le projeter sur 5 ans et repérer les hypothèses clés.">
+<meta property="og:title" content="Calculateur taille de marché">
+<meta property="og:description" content="TAM, SAM, SOM, projection sur 5 ans, sensibilité et rapport. Exemple : CRM pour PME en France.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1c3f);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#53607d,#a3b0cc);--line:light-dark(#d5dbe8,#24345f);--band:#0b1f4b;--acc:#e0115f;--c1:light-dark(#c9d4ec,#22356a);--c2:light-dark(#7f97cf,#3d5aa8);--field:light-dark(#f6f8fc,#0a1532);--neg:light-dark(#7f97cf,#3d5aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3.4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:0}
+header h1{font-size:clamp(30px,4.4vw,50px)}
+header p{margin:8px 0 0;max-width:62ch;color:#c9d4ef}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.proj{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.proj select{background:#132a63;color:#fff;border:1px solid #3b5291;padding:0 12px;max-width:260px;font-size:16px}
+button,select{font:inherit;min-height:44px;border-radius:10px;cursor:pointer}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font-weight:500}
+header button{background:transparent;color:#fff;border-color:#3b5291}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:22px}
+nav a{flex:none;color:#c9d4ef;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,26px)}
+.card h2{font-size:22px;margin-bottom:14px}
+.card+.card,.mt{margin-top:20px}
+label{display:block;font-weight:500;font-size:15px;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.row3{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.filt{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.filt button{padding:0;font-size:20px;line-height:1}
+.add{width:100%;margin-top:4px;border-style:dashed}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:720px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border-radius:14px;padding:14px;background:var(--field);border:1px solid var(--line)}
+.kpi b{display:block;font-family:"Red Hat Display",sans-serif;font-size:clamp(22px,3vw,32px);line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hot span{color:#ffd9e6}
+@media(max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%}
+.lead{font-size:17px;margin:16px 0 0}
+.lead strong{color:var(--acc)}
+.bar{margin:10px 0}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.bar .tr{height:14px;background:var(--field);border-radius:7px;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+.bar .f{height:100%;background:var(--c2);border-radius:7px}
+.bar.hi .f{background:var(--acc)}
+.sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.sc{grid-template-columns:minmax(0,1fr)}}
+.sc div{border-top:4px solid var(--c2);padding-top:10px}
+.sc div.mid{border-color:var(--acc)}
+.sc b{font-family:"Red Hat Display",sans-serif;font-size:24px;display:block}
+.sc span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps h3{font-size:20px;margin-bottom:6px}
+.tag{display:inline-block;font-weight:700;color:#fff;background:var(--band);border-radius:6px;padding:0 8px;margin-bottom:8px}
+.steps div:last-child .tag{background:var(--acc)}
+.sec h2{font-size:clamp(24px,3vw,34px);margin-bottom:16px}
+.sec ul{padding-left:20px;margin:0}.sec li{margin:6px 0}
+a{color:inherit}
+footer{font-size:14px;color:var(--mute)}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.ok{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--mute);font-size:14px}
+tr.cur td{font-weight:700}
+.yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;height:220px;margin-top:8px}
+.yr{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}
+.yr i{display:block;background:var(--c2);border-radius:8px 8px 0 0;min-height:2px}
+.yr.last i{background:var(--acc)}
+.yr b{font-size:14px;margin-bottom:4px}
+.tor{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
+.tor .t{position:relative;height:26px;background:var(--field);border-radius:6px}
+.tor .t span{position:absolute;top:0;bottom:0;border-radius:4px}
+.tor .t .lo{background:var(--neg)}.tor .t .hi{background:var(--acc)}
+.tor .t:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.tor small{color:var(--mute);display:block}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);flex-wrap:wrap;margin-top:10px}
+.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--neg)}
+.legend span.h:before{background:var(--acc)}
+[hidden]{display:none!important}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:var(--panel);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.dlg .copy{justify-content:flex-end}
+.danger{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rep{background:#fff;color:#111;border-radius:16px;padding:clamp(18px,3vw,40px);max-width:860px;margin:0 auto}
+.rep h1{font-size:34px;color:#0b1f4b}.rep h2{font-size:20px;color:#0b1f4b;margin:24px 0 8px}
+.rep table th{color:#555}.rep th,.rep td{border-color:#ddd}
+.rep .kpi{background:#f4f6fb;border-color:#dde3ef}.rep .kpi span{color:#555}
+.rep .kpi.hot{background:#e0115f;color:#fff}.rep .kpi.hot span{color:#ffe3ec}
+.rep p,.rep li{color:#222}
+@media print{header,nav,footer,.noprint,.sec{display:none!important}body{background:#fff}.band{padding:0}.rep{border-radius:0;padding:0}}
+@media(prefers-reduced-motion:no-preference){.bar .f,.yr i,.tor .t span{transition:all .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <p style="margin:0 0 10px"><a href="../../" style="color:#c9d4ef;text-decoration:none">← Portfolio d'Ahmed Nofull</a></p>
+      <h1>Calculateur taille de marché</h1>
+      <p>Estimez un marché avec la méthode TAM, SAM, SOM, projetez-le sur 5 ans et repérez les hypothèses qui comptent le plus.</p>
+    </div>
+    <div class="proj">
+      <select id="pick" aria-label="Projet ouvert"></select>
+      <button id="b-new" type="button">Nouveau</button>
+      <button id="b-dup" type="button">Dupliquer</button>
+      <button id="b-del" type="button">Supprimer</button>
+    </div>
+  </div>
+  <nav aria-label="Vues">
+    <a href="#calcul">Calcul</a><a href="#projection">Projection 5 ans</a><a href="#sensibilite">Sensibilité</a><a href="#comparer">Comparer</a><a href="#rapport">Rapport</a>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="v-calcul">
+  <div class="grid">
+    <form class="card" id="f" autocomplete="off">
+      <h2>Vos hypothèses</h2>
+      <label for="name">Nom du projet</label>
+      <input id="name">
+      <label for="n">Clients potentiels au total <small>(entreprises ou personnes)</small></label>
+      <input id="n" type="number" min="0" step="1">
+      <p class="note" id="n-src"></p>
+      <div class="row2">
+        <div><label for="u">Utilisateurs par client</label><input id="u" type="number" min="0" step="1"></div>
+        <div><label for="p">Prix / utilisateur / mois (€)</label><input id="p" type="number" min="0" step="1"></div>
+      </div>
+      <label>Filtres de segmentation <small>(part gardée à chaque étape, en %)</small></label>
+      <div id="filters"></div>
+      <button type="button" class="add" id="addf">+ Ajouter un filtre</button>
+      <div class="row2">
+        <div><label for="s">Part de marché visée (%)</label><input id="s" type="number" min="0" max="100" step="0.1"></div>
+        <div><label for="y">Horizon pour l'atteindre (ans, 1 à 5)</label><input id="y" type="number" min="1" max="5" step="1"></div>
+      </div>
+      <label for="ref">TAM de référence, étude externe (€) <small>(facultatif)</small></label>
+      <input id="ref" type="number" min="0" step="1">
+      <p class="note" id="ref-src"></p>
+      <label for="notes">Notes et sources</label>
+      <textarea id="notes"></textarea>
+    </form>
+    <section class="card" aria-live="polite">
+      <h2 id="r-title">Résultat</h2>
+      <div class="kpis">
+        <div class="kpi"><span>TAM, marché total</span><b id="k-tam"></b><span id="k-tamc"></span></div>
+        <div class="kpi"><span>SAM, marché ciblé</span><b id="k-sam"></b><span id="k-samc"></span></div>
+        <div class="kpi hot"><span>SOM, atteignable</span><b id="k-som"></b><span id="k-somc"></span></div>
+      </div>
+      <svg id="circ" height="300" role="img" aria-label="Cercles TAM, SAM et SOM"></svg>
+      <p class="lead" id="lead"></p>
+    </section>
+  </div>
+  <div class="two">
+    <section class="card"><h2>Entonnoir de segmentation</h2><div id="funnel"></div></section>
+    <section class="card"><h2>Trois scénarios de SOM</h2><div class="sc" id="sc"></div>
+      <p class="note">Pessimiste = moitié de la part visée, optimiste = le double.</p><p class="note" id="refcmp"></p></section>
+  </div>
+</section>
+
+<section id="v-projection" hidden>
+  <div class="card">
+    <h2>Hypothèses commerciales</h2>
+    <div class="row3">
+      <div><label for="churn">Clients perdus par an, churn (%)</label><input id="churn" type="number" min="0" max="100" step="0.5"></div>
+      <div><label for="pg">Hausse du prix par an (%)</label><input id="pg" type="number" min="0" max="50" step="0.5"></div>
+      <div><label for="cac">Coût pour gagner un client, CAC (€)</label><input id="cac" type="number" min="0" step="10"></div>
+    </div>
+    <p class="note">Les clients montent jusqu'au SOM à l'horizon choisi, puis on remplace seulement les clients perdus.</p>
+  </div>
+  <div class="card">
+    <div class="kpis k4" id="pk"></div>
+    <h2 class="mt">Revenus par année</h2>
+    <div class="yrs" id="yrs"></div>
+  </div>
+  <div class="card"><h2>Détail année par année</h2><div class="scroll"><table id="pt"></table></div></div>
+</section>
+
+<section id="v-sensibilite" hidden>
+  <div class="card">
+    <h2 id="sens-t">Quelles hypothèses comptent le plus ?</h2>
+    <p class="note" style="font-size:15px;margin-bottom:16px">Chaque ligne fait varier une seule hypothèse, les autres restent fixes. On mesure le résultat cumulé sur 5 ans (revenus moins coûts d'acquisition). Les plus longues barres sont les hypothèses à vérifier en priorité.</p>
+    <div class="tor" id="tor"></div>
+    <div class="legend"><span>Cas défavorable</span><span class="h">Cas favorable</span></div>
+  </div>
+  <div class="card"><h2>À retenir</h2><p class="lead" id="sens-l" style="margin:0"></p></div>
+</section>
+
+<section id="v-comparer" hidden>
+  <div class="card"><h2>Tous vos projets</h2><div class="scroll"><table id="ct"></table></div>
+    <p class="note">Cliquez sur un nom pour ouvrir le projet.</p></div>
+  <div class="card"><h2>SOM annuel par projet</h2><div id="cb"></div></div>
+</section>
+
+<section id="v-rapport" hidden>
+  <div class="copy noprint" style="margin:0 0 16px"><button type="button" id="b-print" class="danger">Imprimer ou PDF</button><button type="button" id="b-copy">Copier le rapport</button><span class="ok" id="ok"></span></div>
+  <article class="rep" id="rep"></article>
+</section>
+
+</div></main>
+
+<section class="band sec" id="method"><div class="wrap">
+  <h2>La méthode en trois cercles</h2>
+  <div class="steps">
+    <div><span class="tag">TAM</span><h3>Total Addressable Market</h3><p>Tout le marché si 100 % des clients possibles achetaient : clients potentiels × utilisateurs × prix × 12 mois.</p></div>
+    <div><span class="tag">SAM</span><h3>Serviceable Available Market</h3><p>La partie du TAM que votre offre peut servir : on applique des filtres (taille, zone, besoin, équipement actuel).</p></div>
+    <div><span class="tag">SOM</span><h3>Serviceable Obtainable Market</h3><p>La part du SAM que vous pouvez gagner sur l'horizon choisi, compte tenu des concurrents et de vos moyens commerciaux.</p></div>
+  </div>
+  <p class="note">Méthode bottom-up. Le TAM de référence permet de comparer avec une étude top-down : l'écart vient souvent des grands comptes, qui paient beaucoup plus par client.</p>
+</div></section>
+
+<section class="band sec" id="src"><div class="wrap">
+  <h2>Sources de l'exemple CRM pour PME</h2>
+  <ul>
+    <li>INSEE, Catégories d'entreprises, données 2021 : 158 566 PME, 6 608 ETI, 294 grandes entreprises. <a href="https://www.insee.fr/fr/statistiques/7678530">insee.fr</a></li>
+    <li>INSEE, PME hors microentreprises : 61 % ont moins de 20 salariés, 12 % en ont 50 ou plus. <a href="https://www.insee.fr/fr/statistiques/7678534">insee.fr</a></li>
+    <li>Xerfi, Le marché du CRM (2025) : 2,1 Md€ en France. <a href="https://www.xerfi.com/presentationetude/le-marche-du-crm_sae47">xerfi.com</a></li>
+    <li>Taux d'équipement CRM des PME : 60 % à 78 % selon les sources (Capterra, Saalz, cde4), d'où environ 35 % non équipées. <a href="https://www.cde4.com/crm-en-2026-ce-que-les-chiffres-disent-vraiment-sur-ladoption-en-france/">cde4.com</a></li>
+    <li>Utilisateurs, prix, part visée, churn, hausse de prix et CAC : hypothèses de travail, à ajuster.</li>
+  </ul>
+</div></section>
+
+<footer class="band"><div class="wrap">Outil réalisé par <a href="../../">Ahmed Nofull</a>, 2026. Les calculs se font dans votre navigateur et vos projets sont gardés sur votre appareil.</div></footer>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div>
+  <h2 id="dlg-t" style="font-size:22px">Supprimer ce projet ?</h2>
+  <p id="dlg-p"></p>
+  <div class="copy"><button type="button" id="dlg-no">Annuler</button><button type="button" id="dlg-yes" class="danger">Supprimer</button></div>
+</div></div>
+
+<script>
+{
+const CRM={name:"CRM pour PME en France",n:165468,u:5,p:30,s:2,y:3,ref:2100000000,churn:10,pg:3,cac:900,
+  nsrc:"Entreprises de 10 salariés et plus : PME + ETI + grandes entreprises (INSEE, 2021).",
+  rsrc:"Marché CRM France 2025, Xerfi.",
+  notes:"Cible : PME de 10 à 49 salariés pas encore équipées d'un CRM. Sources INSEE 2021, Xerfi 2025, cde4 2026. CAC et churn : hypothèses.",
+  f:[{l:"PME seulement (10 à 249 salariés)",v:95.8},{l:"10 à 49 salariés",v:88},{l:"Pas encore équipées d'un CRM",v:35}]};
+const BLANK={name:"Nouveau projet",n:10000,u:1,p:20,s:5,y:3,ref:0,churn:10,pg:2,cac:300,nsrc:"",rsrc:"",notes:"",f:[{l:"Segment ciblé",v:50}]};
+const K="tsm-app-v2";
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Math.random().toString(36).slice(2,9);
+let db;
+try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!db||!Array.isArray(db.list)||!db.list.length){
+  const a=Object.assign(clone(CRM),{id:uid()});
+  db={list:[a],cur:a.id};
+  try{const old=JSON.parse(localStorage.getItem("tsm-calc-v1"));if(old&&old.f&&old.preset!=="crm"){const b=Object.assign(clone(BLANK),old,{id:uid()});delete b.preset;db.list.push(b)}}catch(e){}
+}
+const cur=()=>db.list.find(x=>x.id===db.cur)||db.list[0];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+
+const nf=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
+const eur=v=>{const a=Math.abs(v),s=v<0?"−":"";if(a>=1e9)return s+(a/1e9).toLocaleString("fr-FR",{maximumFractionDigits:2})+" Md€";if(a>=1e6)return s+(a/1e6).toLocaleString("fr-FR",{maximumFractionDigits:1})+" M€";if(a>=1e4)return s+(a/1e3).toLocaleString("fr-FR",{maximumFractionDigits:0})+" k€";return s+nf.format(a)+" €"};
+const pc=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:1})+" %";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(v);return isFinite(x)&&x>=0?x:0};
+const ids=["name","n","u","p","s","y","ref","notes","churn","pg","cac"];
+
+function calc(pr){
+  const n=num(pr.n),arpa=num(pr.u)*num(pr.p)*12;
+  let c=n;const steps=[{l:"Clients potentiels au total",c:n}];
+  pr.f.forEach(x=>{c=c*Math.min(num(x.v),100)/100;steps.push({l:x.l||"Filtre",c})});
+  const samc=c,s=Math.min(num(pr.s),100),somc=samc*s/100;
+  steps.push({l:`Part visée (${nf.format(s)} %)`,c:somc,hi:true});
+  const Y=Math.min(Math.max(Math.round(num(pr.y))||1,1),5),ch=Math.min(num(pr.churn),100)/100,pg=num(pr.pg)/100,cac=num(pr.cac);
+  const yrs=[];let prev=0,cumR=0,cumC=0;
+  for(let t=1;t<=5;t++){
+    const net=Math.min(somc*Math.min(t/Y,1),samc),lost=prev*ch,nw=Math.max(0,net-prev)+lost,price=arpa*(1+pg)**(t-1);
+    const rev=(prev+net)/2*price,cost=nw*cac;cumR+=rev;cumC+=cost;
+    yrs.push({t,net,nw,lost,perM:nw/12,rev,cost,res:rev-cost,cum:cumR-cumC});prev=net;
+  }
+  return{n,arpa,tam:n*arpa,samc,sam:samc*arpa,somc,som:somc*arpa,steps,yrs,cumR,cumC,res5:cumR-cumC,Y,
+    payback:arpa>0?cac/(arpa/12):0};
+}
+
+function fill(){
+  const pr=cur();
+  ids.forEach(i=>$(i).value=pr[i]??"");
+  $("n-src").textContent=pr.nsrc||"";$("ref-src").textContent=pr.rsrc||"";
+  $("filters").innerHTML=pr.f.map((x,i)=>`<div class="filt"><input aria-label="Filtre ${i+1}" id="fl${i}" value="${esc(x.l)}"><input aria-label="Part gardée ${i+1} en %" id="fv${i}" type="number" min="0" max="100" step="0.1" value="${esc(x.v)}"><button type="button" data-del="${i}" aria-label="Supprimer le filtre ${i+1}">×</button></div>`).join("");
+  $("pick").innerHTML=db.list.map(x=>`<option value="${esc(x.id)}"${x.id===db.cur?" selected":""}>${esc(x.name||"Sans nom")}</option>`).join("");
+  $("b-del").disabled=db.list.length<2;
+}
+function read(){
+  const pr=cur();
+  ids.forEach(i=>pr[i]=$(i).value);
+  pr.f=pr.f.map((x,i)=>({l:$("fl"+i).value,v:$("fv"+i).value}));
+  const o=$("pick").selectedOptions[0];if(o)o.textContent=pr.name||"Sans nom";
+}
+
+let C={};
+function drawCirc(){
+  const svg=$("circ");if(!svg.clientWidth)return;
+  const W=svg.clientWidth,H=300,vals=[C.tam,C.sam,C.som],R=H/2-12;
+  const r=vals.map(v=>C.tam>0?Math.max(R*Math.sqrt(v/C.tam),v>0?6:0):0);
+  const cx=Math.min(W*0.38,R+20),by=H-8;
+  const cols=["var(--c1)","var(--c2)","var(--acc)"],nm=["TAM","SAM","SOM"],cn=[C.n,C.samc,C.somc];
+  let g="";
+  r.forEach((rr,i)=>{g+=`<circle cx="${cx}" cy="${by-rr}" r="${rr}" fill="${cols[i]}"/>`});
+  const lx=cx+R+24;
+  if(lx+120<W){
+    const ys=[by-2*r[0]+22,Math.max(by-2*r[1]+22,by-2*r[0]+70),Math.max(by-r[2],by-2*r[1]+70)];
+    ys[2]=Math.min(ys[2],H-24);
+    r.forEach((rr,i)=>{const yy=ys[i];
+      g+=`<line x1="${cx+(i===2?r[2]:0)}" y1="${yy}" x2="${lx-6}" y2="${yy}" stroke="currentColor" stroke-opacity=".35"/>`;
+      g+=`<text x="${lx}" y="${yy-2}" font-family="Red Hat Display" font-weight="800" font-size="18" fill="${i===2?"var(--acc)":"currentColor"}">${nm[i]} · ${eur(vals[i])}</text><text x="${lx}" y="${yy+17}" font-size="14" fill="currentColor" fill-opacity=".7">${nf.format(Math.round(cn[i]))} clients</text>`});
+  }else{
+    g+=`<text x="${cx}" y="${by-2*r[0]+24}" text-anchor="middle" font-weight="700" fill="currentColor">TAM</text>`;
+    if(r[1]>18)g+=`<text x="${cx}" y="${by-2*r[1]+22}" text-anchor="middle" font-weight="700" fill="#fff">SAM</text>`;
+  }
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.color="var(--ink)";svg.innerHTML=g;
+}
+
+function rCalc(pr){
+  $("r-title").textContent=pr.name||"Résultat";
+  $("k-tam").textContent=eur(C.tam);$("k-tamc").textContent=nf.format(Math.round(C.n))+" clients";
+  $("k-sam").textContent=eur(C.sam);$("k-samc").textContent=nf.format(Math.round(C.samc))+" clients";
+  $("k-som").textContent=eur(C.som);$("k-somc").textContent=nf.format(Math.round(C.somc))+" clients en "+C.Y+" ans";
+  const pct=C.tam>0?C.sam/C.tam*100:0;
+  $("lead").innerHTML=`Chaque client rapporte <b>${eur(C.arpa)} par an</b>. Le marché ciblé représente ${pc(pct)} du marché total, et avec ${nf.format(num(pr.s))} % de part de marché en ${C.Y} ans, l'objectif réaliste est de <strong>${eur(C.som)} de revenus annuels</strong>.`;
+  const mx=C.steps[0].c||1;
+  $("funnel").innerHTML=C.steps.map(s=>`<div class="bar${s.hi?" hi":""}"><div class="lab"><span>${esc(s.l)}</span><b>${nf.format(Math.round(s.c))}</b></div><div class="tr"><div class="f" style="width:${Math.max(s.c/mx*100,s.c>0?0.6:0)}%"></div></div></div>`).join("");
+  $("sc").innerHTML=[["Pessimiste",.5],["Réaliste",1],["Optimiste",2]].map(([l,m],i)=>{const c=Math.min(C.samc,C.somc*m);return `<div class="${i===1?"mid":""}"><span>${l}</span><b>${eur(c*C.arpa)}</b><span>${nf.format(Math.round(c))} clients</span></div>`}).join("");
+  const ref=num(pr.ref);
+  $("refcmp").textContent=ref>0?`Comparaison : le TAM bottom-up (${eur(C.tam)}) représente ${nf.format(C.tam/ref*100)} % du TAM de référence (${eur(ref)}).`:"";
+  drawCirc();
+}
+
+function rProj(){
+  const last=C.yrs[4],y1=C.yrs[0];
+  const k=[["Revenus cumulés sur 5 ans",eur(C.cumR)],["Résultat cumulé (revenus − CAC)",eur(C.res5),1],["Clients à signer par mois, année 1",nf.format(Math.ceil(y1.perM))],["Retour sur CAC",C.payback>0?nf.format(Math.ceil(C.payback))+" mois":"—"]];
+  $("pk").innerHTML=k.map(([l,v,h])=>`<div class="kpi${h?" hot":""}"><span>${l}</span><b>${v}</b></div>`).join("");
+  const mx=Math.max(...C.yrs.map(y=>y.rev),1);
+  $("yrs").innerHTML=C.yrs.map((y,i)=>`<div class="yr${i===4?" last":""}"><b>${eur(y.rev)}</b><i style="height:${y.rev/mx*80}%"></i><span>Année ${y.t}</span></div>`).join("");
+  $("pt").innerHTML=`<tr><th>Année</th><th>Clients fin d'année</th><th>Nouveaux clients</th><th>Clients perdus</th><th>Revenus</th><th>Coût d'acquisition</th><th>Résultat cumulé</th></tr>`+
+    C.yrs.map(y=>`<tr><td>Année ${y.t}</td><td>${nf.format(Math.round(y.net))}</td><td>${nf.format(Math.round(y.nw))}</td><td>${nf.format(Math.round(y.lost))}</td><td>${eur(y.rev)}</td><td>${eur(y.cost)}</td><td>${eur(y.cum)}</td></tr>`).join("");
+}
+
+function sens(pr){
+  const base=calc(pr).res5,out=[];
+  const run=(label,lo,hi,mut,unit)=>{const a=clone(pr),b=clone(pr);mut(a,lo);mut(b,hi);out.push({label,lo:calc(a).res5,hi:calc(b).res5,unit})};
+  const n=num(pr.n),p=num(pr.p),u=num(pr.u),s=num(pr.s),ch=num(pr.churn),cac=num(pr.cac);
+  run("Clients potentiels ±10 %",n*.9,n*1.1,(o,v)=>o.n=v,`${nf.format(n*.9)} à ${nf.format(n*1.1)}`);
+  run("Prix ±20 %",p*.8,p*1.2,(o,v)=>o.p=v,`${nf.format(p*.8)} à ${nf.format(p*1.2)} €`);
+  if(u>0)run("Utilisateurs ±1",Math.max(u-1,1),u+1,(o,v)=>o.u=v,`${nf.format(Math.max(u-1,1))} à ${nf.format(u+1)}`);
+  pr.f.forEach((x,i)=>{const v=num(x.v);run(`${x.l||"Filtre"} ±10 pts`,Math.max(v-10,0),Math.min(v+10,100),(o,w)=>o.f[i].v=w,`${nf.format(Math.max(v-10,0))} à ${nf.format(Math.min(v+10,100))} %`)});
+  run("Part visée ±50 %",s*.5,s*1.5,(o,v)=>o.s=v,`${pc(s*.5)} à ${pc(s*1.5)}`);
+  run("Churn ±5 pts",ch+5,Math.max(ch-5,0),(o,v)=>o.churn=v,`${nf.format(ch+5)} à ${nf.format(Math.max(ch-5,0))} %`);
+  run("CAC ±30 %",cac*1.3,cac*.7,(o,v)=>o.cac=v,`${eur(cac*1.3)} à ${eur(cac*.7)}`);
+  out.forEach(o=>o.sw=Math.abs(o.hi-o.lo));out.sort((a,b)=>b.sw-a.sw);
+  return{base,out};
+}
+function rSens(pr){
+  const {base,out}=sens(pr);
+  const m=Math.max(...out.map(o=>Math.max(Math.abs(o.lo-base),Math.abs(o.hi-base))),1);
+  const seg=(v,cls)=>{const d=(v-base)/m*50;return `<span class="${cls}" style="left:${d<0?50+d:50}%;width:${Math.abs(d)}%"></span>`};
+  $("sens-t").textContent=`Résultat 5 ans de base : ${eur(base)}. Qu'est-ce qui le fait bouger ?`;
+  $("tor").innerHTML=out.map(o=>`<div>${esc(o.label)}<small>${esc(o.unit)}</small></div><div class="t" title="${esc(eur(o.lo))} / ${esc(eur(o.hi))}">${seg(o.lo,"lo")}${seg(o.hi,"hi")}</div>`).join("");
+  const t=out.slice(0,2);
+  $("sens-l").innerHTML=t.length?`Les deux hypothèses à vérifier en premier : <strong>${esc(t[0].label.replace(/ ±.*/,""))}</strong> (le résultat va de ${eur(Math.min(t[0].lo,t[0].hi))} à ${eur(Math.max(t[0].lo,t[0].hi))}) et <strong>${esc((t[1]||t[0]).label.replace(/ ±.*/,""))}</strong>. Ce sont elles qu'il faut confirmer par des entretiens clients ou des sources avant de décider.`:"";
+}
+
+function rComp(){
+  const rows=db.list.map(pr=>({pr,c:calc(pr)}));
+  $("ct").innerHTML=`<tr><th>Projet</th><th>TAM</th><th>SAM</th><th>SOM / an</th><th>Résultat 5 ans</th><th>Clients / mois an 1</th></tr>`+
+    rows.map(({pr,c})=>`<tr class="${pr.id===db.cur?"cur":""}"><td><a href="#calcul" data-open="${esc(pr.id)}">${esc(pr.name||"Sans nom")}</a></td><td>${eur(c.tam)}</td><td>${eur(c.sam)}</td><td>${eur(c.som)}</td><td>${eur(c.res5)}</td><td>${nf.format(Math.ceil(c.yrs[0].perM))}</td></tr>`).join("");
+  const mx=Math.max(...rows.map(r=>r.c.som),1);
+  $("cb").innerHTML=rows.map(({pr,c})=>`<div class="bar${pr.id===db.cur?" hi":""}"><div class="lab"><span>${esc(pr.name||"Sans nom")}</span><b>${eur(c.som)}</b></div><div class="tr"><div class="f" style="width:${Math.max(c.som/mx*100,c.som>0?0.6:0)}%"></div></div></div>`).join("");
+}
+
+function repText(pr){
+  const {out}=sens(pr);
+  return [`Étude de taille de marché : ${pr.name}`,`Date : ${new Date().toLocaleDateString("fr-FR")}`,"",
+  "Hypothèses",`- Clients potentiels : ${nf.format(C.n)}`,`- ${nf.format(num(pr.u))} utilisateurs × ${nf.format(num(pr.p))} €/mois, soit ${eur(C.arpa)} par client et par an`,
+  ...pr.f.map(x=>`- Filtre « ${x.l} » : ${x.v} %`),`- Part de marché visée : ${pr.s} % en ${C.Y} ans`,`- Churn ${pr.churn} %/an, hausse de prix ${pr.pg} %/an, CAC ${eur(num(pr.cac))}`,"",
+  "Résultats",`- TAM : ${eur(C.tam)} (${nf.format(Math.round(C.n))} clients)`,`- SAM : ${eur(C.sam)} (${nf.format(Math.round(C.samc))} clients)`,`- SOM : ${eur(C.som)} par an (${nf.format(Math.round(C.somc))} clients)`,
+  `- Revenus cumulés 5 ans : ${eur(C.cumR)}, résultat après CAC : ${eur(C.res5)}`,`- Clients à signer par mois en année 1 : ${nf.format(Math.ceil(C.yrs[0].perM))}`,"",
+  "Hypothèses les plus sensibles",...out.slice(0,3).map(o=>`- ${o.label.replace(/ ±.*/,"")}`),"",pr.notes?`Notes : ${pr.notes}`:""].join("\n");
+}
+function rRep(pr){
+  const {out}=sens(pr);
+  $("rep").innerHTML=`<p style="margin:0;color:#555">Étude de taille de marché · ${esc(new Date().toLocaleDateString("fr-FR"))}</p><h1>${esc(pr.name)}</h1>
+  <p style="font-size:18px">Objectif réaliste : <b style="color:#e0115f">${eur(C.som)} de revenus annuels</b> avec ${nf.format(Math.round(C.somc))} clients en ${C.Y} ans, soit ${nf.format(Math.ceil(C.yrs[0].perM))} clients à signer par mois la première année.</p>
+  <div class="kpis"><div class="kpi"><span>TAM</span><b>${eur(C.tam)}</b><span>${nf.format(Math.round(C.n))} clients</span></div><div class="kpi"><span>SAM</span><b>${eur(C.sam)}</b><span>${nf.format(Math.round(C.samc))} clients</span></div><div class="kpi hot"><span>SOM</span><b>${eur(C.som)}</b><span>${nf.format(Math.round(C.somc))} clients</span></div></div>
+  <h2>Hypothèses</h2><ul><li>Clients potentiels : ${nf.format(C.n)}${pr.nsrc?" ("+esc(pr.nsrc)+")":""}</li><li>${nf.format(num(pr.u))} utilisateurs × ${nf.format(num(pr.p))} €/mois = ${eur(C.arpa)} par client et par an</li>${pr.f.map(x=>`<li>${esc(x.l)} : ${esc(x.v)} %</li>`).join("")}<li>Part de marché visée : ${esc(pr.s)} % en ${C.Y} ans</li><li>Churn ${esc(pr.churn)} %/an · hausse de prix ${esc(pr.pg)} %/an · CAC ${eur(num(pr.cac))}</li></ul>
+  <h2>Projection sur 5 ans</h2><div class="scroll"><table><tr><th>Année</th><th>Clients</th><th>Revenus</th><th>Coût d'acquisition</th><th>Résultat cumulé</th></tr>${C.yrs.map(y=>`<tr><td>Année ${y.t}</td><td>${nf.format(Math.round(y.net))}</td><td>${eur(y.rev)}</td><td>${eur(y.cost)}</td><td>${eur(y.cum)}</td></tr>`).join("")}</table></div>
+  <h2>Hypothèses à vérifier en priorité</h2><ol>${out.slice(0,3).map(o=>`<li>${esc(o.label.replace(/ ±.*/,""))} : résultat 5 ans entre ${eur(Math.min(o.lo,o.hi))} et ${eur(Math.max(o.lo,o.hi))}</li>`).join("")}</ol>
+  ${pr.notes?`<h2>Notes et sources</h2><p>${esc(pr.notes)}</p>`:""}
+  <p style="font-size:13px;color:#666;margin-top:24px">Calculateur taille de marché, outil réalisé par Ahmed Nofull. Méthode bottom-up TAM / SAM / SOM.</p>`;
+}
+
+const views=["calcul","projection","sensibilite","comparer","rapport"];
+let view="calcul";
+function render(){
+  const pr=cur();C=calc(pr);
+  if(view==="calcul")rCalc(pr);
+  if(view==="projection")rProj();
+  if(view==="sensibilite")rSens(pr);
+  if(view==="comparer")rComp();
+  if(view==="rapport")rRep(pr);
+  save();
+}
+function route(){
+  const h=location.hash.slice(1);view=views.includes(h)?h:"calcul";
+  views.forEach(v=>$("v-"+v).hidden=v!==view);
+  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  const showInfo=view==="calcul";$("method").hidden=!showInfo;$("src").hidden=!showInfo;
+  render();
+}
+const onInput=()=>{read();render()};
+$("f").addEventListener("input",onInput);
+$("f").addEventListener("submit",e=>e.preventDefault());
+["churn","pg","cac"].forEach(i=>$(i).addEventListener("input",onInput));
+$("filters").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;read();cur().f.splice(+d,1);fill();render()});
+$("addf").addEventListener("click",()=>{read();cur().f.push({l:"Nouveau filtre",v:50});fill();render();$("fl"+(cur().f.length-1)).focus()});
+const open=id=>{db.cur=id;fill();render()};
+$("pick").addEventListener("change",e=>open(e.target.value));
+$("b-new").addEventListener("click",()=>{const a=Object.assign(clone(BLANK),{id:uid()});db.list.push(a);open(a.id);location.hash="calcul";$("name").focus();$("name").select()});
+$("b-dup").addEventListener("click",()=>{const a=Object.assign(clone(cur()),{id:uid()});a.name=(a.name||"Projet")+" (copie)";db.list.push(a);open(a.id)});
+$("b-del").addEventListener("click",()=>{if(db.list.length<2)return;$("dlg-p").textContent=`« ${cur().name||"Sans nom"} » sera supprimé de cet appareil.`;$("dlg").hidden=false;$("dlg-no").focus()});
+$("dlg-no").addEventListener("click",()=>{$("dlg").hidden=true});
+$("dlg-yes").addEventListener("click",()=>{db.list=db.list.filter(x=>x.id!==db.cur);db.cur=db.list[0].id;$("dlg").hidden=true;fill();render()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dlg").hidden=true});
+$("ct").addEventListener("click",e=>{const id=e.target.dataset.open;if(id){db.cur=id;fill()}});
+$("b-print").addEventListener("click",()=>{try{window.print()}catch(e){}$("ok").textContent="Si rien ne s'ouvre, utilisez Ctrl+P (ou Cmd+P) pour enregistrer en PDF."});
+$("b-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(repText(cur()));$("ok").textContent="Rapport copié."}catch(e){$("ok").textContent="Copie refusée par le navigateur."}});
+window.addEventListener("hashchange",route);
+const ro=new ResizeObserver(drawCirc);ro.observe($("circ"));
+fill();route();
+}
+</script>
+</body>
+</html>
