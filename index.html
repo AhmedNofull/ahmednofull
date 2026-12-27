@@ -190,6 +190,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
 .gallery button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 .gallery .tall{grid-row:span 2}
 .gallery .wide{grid-column:span 2}
+.gallery .full{grid-column:1/-1;grid-row:span 2}
+.gallery .full img{object-position:50% 40%}
 .gallery .wide img{object-position:50% 30%}
 .gallery img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .gallery button:hover img{transform:scale(1.06)}
@@ -405,7 +407,7 @@ const certs=[
 {t:"Growth Institution (Technical Skills)",g:"IBM",is:"IBM SkillsBuild",d:"",img:null,url:"https://skills.yourlearning.ibm.com/certificate/share/cb9af313f1ewogICJvYmplY3RJZCIgOiAiUExBTi1CRDQ3MDFCNkZBREEiLAogICJvYmplY3RUeXBlIiA6ICJBQ1RJVklUWSIsCiAgImxlYXJuZXJDTlVNIiA6ICI4MDI5NDcwUkVHIgp952278ef903-10"},
 {t:"Red Teaming",g:"Red Nexus",is:"Red Nexus",d:"",img:null,url:""}];
 /* Volunteering photos: put files in photos/ and list them, e.g. {src:"photos/relief-1.jpg",cap:"Relief convoy, 2023"} */
-const photos=[{src:"photos/volunteering-1.jpg",cap:"Volunteering with 101 Organization",cls:"tall"},{src:"photos/volunteering-2.jpg",cap:"With the 101 volunteer team",cls:"wide"},{src:"photos/volunteering-3.jpg",cap:"101 volunteers, end-of-year activity",cls:"wide"}];
+const photos=[{src:"photos/volunteering-1.jpg",cap:"Volunteering with 101 Organization",cls:"tall"},{src:"photos/volunteering-2.jpg",cap:"With the 101 volunteer team",cls:"wide"},{src:"photos/volunteering-3.jpg",cap:"101 volunteers, end-of-year activity",cls:"wide"},{src:"photos/volunteering-4.jpg",cap:"« Different not less » : action de sensibilisation",cls:"full"}];
 
 const seal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="m9 14-2 7 5-3 5 3-2-7"/></svg>';
 const groups=["All",...new Set(certs.map(c=>c.g))];let cur="All";
