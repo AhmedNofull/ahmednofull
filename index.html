@@ -341,7 +341,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const L=()=>document.documentElement.lang==="fr"?"fr":"en";
 
 /* Rotating role */
-const roles={en:["Business Developer","B2B Prospecting","Sales Development","Business Engineer","Computer Engineer","Team leader"],fr:["Business Developer","Prospection B2B","Développement commercial","Ingénieur d'affaires","Ingénieur informatique","Leader d'équipe"]};
+const roles={en:["Business Developer","B2B Prospecting","Sales Development","Business Engineer","Team leader"],fr:["Business Developer","Prospection B2B","Développement commercial","Ingénieur d'affaires","Leader d'équipe"]};
 const rot=document.getElementById("rot");let ri=0,ci=0,del=false;
 const typeR=()=>{const w=roles[L()][ri%roles[L()].length];if(reduce){rot.textContent=w;return;}
 if(!del){ci++;rot.textContent=w.slice(0,ci);if(ci===w.length){del=true;setTimeout(typeR,1800);return;}}
